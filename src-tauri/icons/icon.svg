@@ -1,0 +1,23 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- twenty() — the empty parens from the wordmark become an eye:
+       two light parentheses framing an amber pupil (the 20-20-20 rule).
+       Palette matches the app: warm near-black, cream, one amber accent. -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#e2a35c" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#e2a35c" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="squircle">
+      <rect x="100" y="100" width="824" height="824" rx="185"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#squircle)">
+    <rect x="100" y="100" width="824" height="824" fill="#1a1512"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#glow)"/>
+  </g>
+  <g stroke="#f0e6d8" stroke-width="38" fill="none" stroke-linecap="round">
+    <path d="M 414 344 C 340 402 340 622 414 680"/>
+    <path d="M 610 344 C 684 402 684 622 610 680"/>
+  </g>
+  <circle cx="512" cy="512" r="54" fill="#e2a35c"/>
+</svg>

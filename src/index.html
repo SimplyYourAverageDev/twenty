@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twenty</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+  </head>
+
+  <body>
+    <div class="app">
+      <div class="titlebar" data-tauri-drag-region></div>
+
+      <header class="app-header">
+        <span class="wordmark">twenty<span class="paren">()</span></span>
+        <span class="breaks-count" id="breaks">0 breaks</span>
+      </header>
+
+      <section class="timer-block">
+        <span class="phase-label comment" id="phase">next break in</span>
+        <div class="time" id="time">20:00</div>
+        <div class="status-line">
+          state: <span class="value is-live" id="state">running</span>
+        </div>
+      </section>
+
+      <div class="progress">
+        <div class="progress-fill" id="progress" style="width: 0%"></div>
+      </div>
+
+      <div class="actions">
+        <button id="pause">
+          <span class="bracket">[</span> pause <span class="bracket">]</span>
+        </button>
+        <button id="break-now">
+          <span class="bracket">[</span> break now <span class="bracket">]</span>
+        </button>
+      </div>
+    </div>
+  </body>
+</html>

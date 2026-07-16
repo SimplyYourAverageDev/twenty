@@ -1,0 +1,267 @@
+/* twenty — warm, code-inspired, quiet.
+   One accent (amber), warm near-black surfaces, mono throughout. */
+
+:root {
+  --bg: #1a1512;
+  --bg-raised: #211b17;
+  --fg: #f0e6d8;
+  --fg-secondary: #b3a595;
+  --fg-muted: #7d7060;
+  --fg-faint: #4d443a;
+  --accent: #e2a35c;
+  --accent-dim: rgba(226, 163, 92, 0.14);
+  --border: rgba(240, 230, 216, 0.09);
+  --border-subtle: rgba(240, 230, 216, 0.05);
+
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  height: 100vh;
+  overflow: hidden;
+  cursor: default;
+}
+
+.comment {
+  color: var(--fg-muted);
+}
+
+.comment::before {
+  content: "// ";
+  color: var(--fg-faint);
+}
+
+/* ---------- main window ---------- */
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 24px 24px;
+}
+
+.titlebar {
+  height: 36px;
+  margin: -16px -24px 0;
+  flex-shrink: 0;
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.wordmark {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--fg-secondary);
+}
+
+.wordmark .paren {
+  color: var(--fg-faint);
+}
+
+.breaks-count {
+  font-size: 11px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.phase-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+
+.time {
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  line-height: 1;
+  transition: color 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.time.is-paused {
+  color: var(--fg-muted);
+}
+
+.status-line {
+  font-size: 11px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  min-height: 17px;
+}
+
+.status-line .value {
+  color: var(--fg-secondary);
+}
+
+.status-line .value.is-live {
+  color: var(--accent);
+}
+
+.progress {
+  width: 100%;
+  height: 2px;
+  background: var(--border-subtle);
+  border-radius: 1px;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-bottom: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  transition: width 1s linear;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  color: var(--fg-secondary);
+  background: transparent;
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 12px;
+  cursor: pointer;
+  transition:
+    color 150ms cubic-bezier(0.25, 1, 0.5, 1),
+    border-color 150ms cubic-bezier(0.25, 1, 0.5, 1),
+    background 150ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+button:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: rgba(240, 230, 216, 0.2);
+  background: var(--bg-raised);
+}
+
+button:disabled {
+  color: var(--fg-faint);
+  border-color: var(--border-subtle);
+  background: transparent;
+  cursor: default;
+}
+
+button:active:not(:disabled) {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button .bracket {
+  color: var(--fg-faint);
+}
+
+/* ---------- break overlay ---------- */
+
+.overlay {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  cursor: none;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(226, 163, 92, 0.07), transparent),
+    var(--bg);
+}
+
+/* the glow gradient spans only a few 8-bit color steps, which bands into
+   visible rings; a faint noise layer dithers those steps away */
+.overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+}
+
+.overlay .phase-label {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.overlay-count {
+  font-size: clamp(140px, 22vw, 240px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.overlay-hint {
+  font-size: 15px;
+  color: var(--fg-secondary);
+  letter-spacing: 0.02em;
+}
+
+.overlay-footnote {
+  position: fixed;
+  bottom: 48px;
+  font-size: 12px;
+}
+
+.overlay-progress {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--border-subtle);
+}
+
+.overlay-progress .progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 1s linear;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
