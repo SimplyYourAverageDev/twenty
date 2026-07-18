@@ -1,17 +1,18 @@
-/* twenty — warm, code-inspired, quiet.
-   One accent (amber), warm near-black surfaces, mono throughout. */
+/* The app window follows the system appearance; the break overlay stays dark. */
 
 :root {
-  --bg: #1a1512;
-  --bg-raised: #211b17;
-  --fg: #f0e6d8;
-  --fg-secondary: #b3a595;
-  --fg-muted: #7d7060;
-  --fg-faint: #4d443a;
-  --accent: #e2a35c;
-  --accent-dim: rgba(226, 163, 92, 0.14);
-  --border: rgba(240, 230, 216, 0.09);
-  --border-subtle: rgba(240, 230, 216, 0.05);
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-raised: #f5f5f7;
+  --fg: #1d1d1f;
+  --fg-secondary: #6e6e73;
+  --fg-muted: #8e8e93;
+  --fg-faint: #d1d1d6;
+  --accent: #b45309;
+  --accent-dim: rgba(180, 83, 9, 0.08);
+  --border: rgba(0, 0, 0, 0.1);
+  --border-subtle: rgba(0, 0, 0, 0.05);
+  --border-strong: rgba(0, 0, 0, 0.16);
 
   font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
   font-size: 13px;
@@ -22,6 +23,23 @@
   -webkit-text-size-adjust: 100%;
   -webkit-user-select: none;
   user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1b1b1d;
+    --bg-raised: #242426;
+    --fg: #f5f5f7;
+    --fg-secondary: #a1a1a6;
+    --fg-muted: #86868b;
+    --fg-faint: #48484a;
+    --accent: #e2a35c;
+    --accent-dim: rgba(226, 163, 92, 0.14);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-subtle: rgba(255, 255, 255, 0.05);
+    --border-strong: rgba(255, 255, 255, 0.18);
+  }
 }
 
 * {
@@ -36,6 +54,9 @@ body {
   height: 100vh;
   overflow: hidden;
   cursor: default;
+  transition:
+    background-color 200ms cubic-bezier(0.25, 1, 0.5, 1),
+    color 200ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .comment {
@@ -53,12 +74,12 @@ body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 16px 24px 24px;
+  padding: 0 20px 20px;
 }
 
 .titlebar {
-  height: 36px;
-  margin: -16px -24px 0;
+  height: 40px;
+  margin: 0 -20px;
   flex-shrink: 0;
 }
 
@@ -70,9 +91,9 @@ body {
 }
 
 .wordmark {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--fg-secondary);
 }
 
@@ -92,19 +113,18 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .phase-label {
   font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: lowercase;
+  letter-spacing: 0.06em;
 }
 
 .time {
-  font-size: 64px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
+  font-size: 72px;
+  font-weight: 200;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--fg);
   line-height: 1;
@@ -112,7 +132,7 @@ body {
 }
 
 .time.is-paused {
-  color: var(--fg-muted);
+  color: var(--fg-faint);
 }
 
 .status-line {
@@ -137,7 +157,7 @@ body {
   border-radius: 1px;
   overflow: hidden;
   flex-shrink: 0;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .progress-fill {
@@ -161,18 +181,31 @@ button {
   background: transparent;
   border: 0.5px solid var(--border);
   border-radius: 6px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   cursor: pointer;
   transition:
     color 150ms cubic-bezier(0.25, 1, 0.5, 1),
     border-color 150ms cubic-bezier(0.25, 1, 0.5, 1),
-    background 150ms cubic-bezier(0.25, 1, 0.5, 1);
+    background 150ms cubic-bezier(0.25, 1, 0.5, 1),
+    box-shadow 150ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 button:hover:not(:disabled) {
   color: var(--fg);
-  border-color: rgba(240, 230, 216, 0.2);
+  border-color: var(--border-strong);
   background: var(--bg-raised);
+}
+
+button:active:not(:disabled) {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
 }
 
 button:disabled {
@@ -182,43 +215,39 @@ button:disabled {
   cursor: default;
 }
 
-button:active:not(:disabled) {
-  background: var(--accent-dim);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 button .bracket {
   color: var(--fg-faint);
+  transition: color 150ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+button:hover:not(:disabled) .bracket {
+  color: var(--fg-muted);
+}
+
+button:active:not(:disabled) .bracket {
+  color: var(--accent);
 }
 
 /* ---------- break overlay ---------- */
 
+/* Re-scope the light-mode tokens so they do not leak into the overlay. */
 .overlay {
-  position: relative;
-  isolation: isolate;
+  --fg: #f5f5f7;
+  --fg-secondary: #a1a1a6;
+  --fg-muted: #86868b;
+  --fg-faint: #48484a;
+  --accent: #e2a35c;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+
   height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: 24px;
   cursor: none;
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(226, 163, 92, 0.07), transparent),
-    var(--bg);
-}
-
-/* the glow gradient spans only a few 8-bit color steps, which bands into
-   visible rings; a faint noise layer dithers those steps away */
-.overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.03;
+  background: #0e0e10;
+  color: var(--fg);
 }
 
 .overlay .phase-label {
@@ -231,18 +260,17 @@ button .bracket {
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  color: var(--fg);
 }
 
 .overlay-hint {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--fg-secondary);
   letter-spacing: 0.02em;
 }
 
 .overlay-footnote {
   position: fixed;
-  bottom: 48px;
+  bottom: 40px;
   font-size: 12px;
 }
 
@@ -264,4 +292,10 @@ button .bracket {
 @keyframes breathe {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay .phase-label {
+    animation: none;
+  }
 }

@@ -10,6 +10,7 @@ use tauri::{
     AppHandle, Emitter, Manager, RunEvent, TitleBarStyle, WebviewUrl, WebviewWindowBuilder,
     WindowEvent,
 };
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 // Event codes sent by the Swift power observer. Keep in sync with TwentyNative.swift.
 const SYSTEM_WILL_SLEEP: i32 = 0;
@@ -464,9 +465,19 @@ pub fn run() {
     TIMER.lock().unwrap().remaining = work_secs();
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            None,
+        ))
         .invoke_handler(tauri::generate_handler![get_state, toggle_pause, break_now])
         .setup(|app| {
             APP.set(app.handle().clone()).ok();
+
+            // A dev run must not replace the installed app's login entry with
+            // a short-lived executable under target/debug.
+            if !cfg!(debug_assertions) {
+                app.autolaunch().enable()?;
+            }
 
             // `skipTaskbar` is unsupported on macOS. Hiding the Dock icon at
             // the application level keeps Twenty available only from its
